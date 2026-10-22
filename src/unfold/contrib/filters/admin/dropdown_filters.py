@@ -153,3 +153,9 @@ class RelatedDropdownFilter(ValueMixin, DropdownMixin, admin.RelatedFieldListFil
 
 class MultipleRelatedDropdownFilter(MultiValueMixin, RelatedDropdownFilter):  # ty: ignore[incompatible-method-override]
     multiple = True
+
+
+class RelatedOnlyDropdownFilter(
+    RelatedDropdownFilter, admin.RelatedOnlyFieldListFilter
+):
+    """Limit dropdown choices to objects referenced by the admin's queryset."""

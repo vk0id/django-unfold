@@ -205,6 +205,16 @@ def render_section(
     return section_class(context.request, instance).render()
 
 
+@register.simple_tag(takes_context=True)
+def result_row_class(context: RequestContext, cl: ChangeList, instance: Model) -> str:
+    get_row_class = getattr(cl.model_admin, "get_row_class", None)
+
+    if get_row_class is None:
+        return ""
+
+    return get_row_class(context["request"], instance)
+
+
 @register.simple_tag(name="has_nav_item_active")
 def has_nav_item_active(items: list) -> bool:
     for item in items:

@@ -542,6 +542,22 @@ def test_filters_choices_radio(admin_client, user_factory, facet):
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("facet", [True, False])
+def test_filters_radio_all_option(admin_client, user_factory, facet):
+    user_factory.create(username="sample1@example.com", status=StatusChoices.ACTIVE)
+
+    response = admin_client.get(
+        reverse_lazy("admin:example_filteruser_changelist"),
+        data={"_facets": "True"} if facet else {},
+    )
+    assert response.status_code == HTTPStatus.OK
+
+    content = response.content.decode()
+    for param in ("status__exact", "custom_radio_filter"):
+        assert f'name="{param}" value=""' in content
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("facet", [True, False])
 def test_filters_choices_checkbox(admin_client, user_factory, facet):
     user_factory.create(username="sample1@example.com", approval=ApprovalChoices.NEW)
     user_factory.create(

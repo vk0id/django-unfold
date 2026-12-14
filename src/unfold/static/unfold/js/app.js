@@ -13,6 +13,8 @@ window.addEventListener("load", () => {
 
 	filterForm();
 
+	filterFieldsAutoSubmit();
+
 	numericRangeFilter();
 
 	warnWithoutSaving();
@@ -671,6 +673,45 @@ function filterForm() {
 
 	removeEmptyFilterFields("vertical-filter-form");
 };
+
+/*************************************************************
+ * Filter fields in the sidebar without a surrounding form
+ *************************************************************/
+function filterFieldsAutoSubmit() {
+	const changelistFilter = document.getElementById("changelist-filter");
+
+	if (!changelistFilter) {
+		return;
+	}
+
+	changelistFilter.addEventListener("change", (event) => {
+		const field = event.target;
+
+		if (!(field instanceof HTMLInputElement) || !field.name || field.form) {
+			return;
+		}
+
+		const url = new URL(window.location.href);
+
+		if (field.type === "checkbox") {
+			url.searchParams.delete(field.name);
+
+			changelistFilter
+				.querySelectorAll(`input[name="${field.name}"]:checked`)
+				.forEach((checked) => {
+					url.searchParams.append(field.name, checked.value);
+				});
+		} else if (field.value !== "") {
+			url.searchParams.set(field.name, field.value);
+		} else {
+			url.searchParams.delete(field.name);
+		}
+
+		// A changed filter must start at the first page of its results.
+		url.searchParams.delete("p");
+		window.location.assign(url);
+	});
+}
 
 /*************************************************************
  * Numeric range filter
